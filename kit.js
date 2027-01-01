@@ -63,7 +63,7 @@ const K = (() => {
   }
   function clip(text) {
     const n = clipName(text, lang);
-    if (!clips.has(n)) clips.set(n, fetch(`voice/${n}.mp3`).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(d => new Promise((ok, no) => audio.decodeAudioData(d, ok, no))).catch(() => { clips.delete(n); return null; }));
+    if (!clips.has(n)) clips.set(n, fetch(`voice/${n}.mp3?v=5`).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(d => new Promise((ok, no) => audio.decodeAudioData(d, ok, no))).catch(() => { clips.delete(n); return null; }));
     return clips.get(n);
   }
   const synth = window.speechSynthesis;
