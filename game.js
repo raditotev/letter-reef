@@ -31,7 +31,7 @@ function render() {
   }).join('');
   if (!$('#diver').innerHTML) $('#diver').innerHTML = K.bloop('#ff9d5c');
 }
-function ask() { if (!busy) return K.say(K.t(`Това е ${word}.|Намери буквата ${sound(word[filled])}.`, `This is: ${word}.|Find the letter ${sound(word[filled])}.`), K.t(`Това е ${word}. Намери буквата ${word[filled].toUpperCase()}.`, `This is: ${word}. Find the letter ${word[filled].toUpperCase()}.`)); }
+function ask() { if (!busy) return K.say(K.t(`Това е ${word}.|Намерѝ буквата ${sound(word[filled])}.`, `This is: ${word}.|Find the letter ${sound(word[filled])}.`), K.t(`Това е ${word}. Намери буквата ${word[filled].toUpperCase()}.`, `This is: ${word}. Find the letter ${word[filled].toUpperCase()}.`)); }
 
 $('#bubbles').addEventListener('click', async ev => {
   const b = ev.target.closest('.bubble'); if (!b || busy || b.classList.contains('pop')) return;
