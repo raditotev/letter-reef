@@ -83,10 +83,10 @@ const K = (() => {
     u.rate = .9; u.pitch = 1.1; K.last = u;
     u.onend = u.onerror = () => end(true); synth.speak(u);
   }
-  /* Speaks and shows the text. Resolves true when it ends, false when something else cuts it off. */
+  /* Speaks and shows the text. A ѝ inside a word only tells the voice where the stress is, so it is shown as и. Resolves true when it ends, false when something else cuts it off. */
   function say(line, caption) {
     const parts = line.split('|').map(s => s.trim()), text = parts.join(' ');
-    const box = $('#caption'); if (box) box.textContent = caption || text;
+    const box = $('#caption'); if (box) box.textContent = (caption || text).replace(/(\S)ѝ/g, '$1и');
     hush();
     return new Promise(done => {
       let timer, live = true;
