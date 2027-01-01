@@ -1,0 +1,49 @@
+/* Shared by every Bloop game. Each repo holds its own copy. */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+:root{--ink:#4b2456;--cream:#fff8ee;--coral:#ff6f7d;--honey:#ffd23f;--teal:#2fb7b0;--sky:#8fdcec}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--sky);color:var(--ink);color-scheme:light;font:700 20px/1.25 "Balsamiq Sans","Arial Rounded MT Bold",system-ui,sans-serif;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;padding:0;margin:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:5px solid var(--ink);outline-offset:3px}
+[hidden]{display:none!important}
+svg{display:block}
+#hud{display:flex;align-items:center;gap:10px;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left));position:relative;z-index:5}
+.round{flex:none;width:54px;height:54px;border-radius:50%;background:var(--cream);display:grid;place-items:center;box-shadow:0 4px 0 #4b245633;color:var(--ink);text-decoration:none;font-size:18px}
+.round svg{width:30px;height:30px}
+.round:active{transform:translateY(3px);box-shadow:none}
+#stars{flex:1;display:flex;justify-content:center;gap:3px;min-width:0}
+#stars svg{flex:0 1 30px;min-width:0;fill:#4b245633;transition:transform .3s,fill .3s}
+#stars .got{fill:var(--honey);stroke:var(--ink);stroke-width:1.5;transform:scale(1.12)}
+.muted .waves{display:none}
+#stage{flex:1;min-height:0;position:relative;container-type:size}
+#caption{flex:none;display:flex;align-items:center;justify-content:center;min-height:64px;margin:8px auto max(12px,env(safe-area-inset-bottom));width:min(94vw,820px);padding:8px 22px;background:var(--cream);border-radius:26px;font-size:clamp(18px,2.7vw,26px);text-align:center;z-index:5}
+.big{width:84px;height:84px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;border:6px solid var(--cream);box-shadow:0 6px 0 #4b245644;flex:none}
+.big svg{width:44px;height:44px}
+.big:active{transform:translateY(5px);box-shadow:none}
+.big:disabled{opacity:.4}
+#title,#party{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;text-align:center;padding:60px 20px 24px;background:var(--sky)}
+#title h1,#party h2{margin:0;font-size:clamp(44px,11vmin,110px);line-height:1;color:var(--cream);text-shadow:0 6px 0 var(--ink),0 0 4px var(--ink),0 0 2px var(--ink);text-wrap:balance}
+#title p{margin:0;font-size:clamp(18px,3.4vmin,28px);max-width:26ch;text-wrap:balance}
+#title .row{display:flex;justify-content:center;align-items:flex-end}
+#title .bloop,#party .bloop{width:clamp(80px,21vmin,190px)}
+#title .row .bloop:nth-child(2){width:clamp(110px,30vmin,270px)}
+#title .home{position:absolute;top:max(12px,env(safe-area-inset-top));left:14px}
+#langs{display:flex;gap:8px;background:#4b245622;padding:6px;border-radius:40px}
+#langs button{padding:10px 22px;border-radius:30px;min-height:48px}
+#langs [aria-pressed=true]{background:var(--cream);box-shadow:0 3px 0 #4b245633}
+.play{width:clamp(110px,24vmin,170px);aspect-ratio:1;border-radius:50%;background:var(--coral);color:var(--cream);border:9px solid var(--cream);box-shadow:0 9px 0 var(--ink);display:grid;place-items:center;animation:pulse 1.6s infinite ease-in-out}
+.play svg{width:52%;margin-left:8%}
+#voice{font-size:16px!important;background:var(--cream);border-radius:16px;padding:10px 16px;max-width:46ch!important}
+#party{background:#4b2456e6}
+#party .row{display:flex;align-items:flex-end}
+#party .bloop{animation:hop .6s infinite alternate ease-out}
+#party .bloop:nth-child(2n){animation-delay:-.3s}
+.bloop{overflow:visible}
+.bit{position:fixed;width:14px;height:14px;border-radius:4px;z-index:30;pointer-events:none}
+.shake{animation:shake .4s}
+@keyframes pulse{50%{transform:scale(1.06)}}
+@keyframes hop{to{transform:translateY(-22%) scale(.97,1.05)}}
+@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+@media(max-width:560px){#hud{gap:6px}.round{width:46px;height:46px}.round svg{width:25px;height:25px}.big{width:68px;height:68px}}
+@media(max-height:480px){#hud{padding-top:6px;padding-bottom:2px}.round{width:42px;height:42px}#caption{min-height:38px;margin:4px auto 6px;padding:3px 18px;font-size:17px}.big{width:60px;height:60px}#title{padding:10px 20px}#title p{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}
