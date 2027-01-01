@@ -33,7 +33,6 @@ svg{display:block}
 #langs [aria-pressed=true]{background:var(--cream);box-shadow:0 3px 0 #4b245633}
 .play{width:clamp(110px,24vmin,170px);aspect-ratio:1;border-radius:50%;background:var(--coral);color:var(--cream);border:9px solid var(--cream);box-shadow:0 9px 0 var(--ink);display:grid;place-items:center;animation:pulse 1.6s infinite ease-in-out}
 .play svg{width:52%;margin-left:8%}
-#voice{font-size:16px!important;background:var(--cream);border-radius:16px;padding:10px 16px;max-width:46ch!important}
 #party{background:#4b2456e6}
 #party .row{display:flex;align-items:flex-end}
 #party .bloop{animation:hop .6s infinite alternate ease-out}

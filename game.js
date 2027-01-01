@@ -31,7 +31,7 @@ function render() {
   }).join('');
   if (!$('#diver').innerHTML) $('#diver').innerHTML = K.bloop('#ff9d5c');
 }
-function ask() { if (!busy) return K.say(K.t(`Това е ${word}. Намери буквата ${sound(word[filled])}.`, `This is: ${word}. Find the letter ${sound(word[filled])}.`), K.t(`Това е ${word}. Намери буквата ${word[filled].toUpperCase()}.`, `This is: ${word}. Find the letter ${word[filled].toUpperCase()}.`)); }
+function ask() { if (!busy) return K.say(K.t(`Това е ${word}.|Намери буквата ${sound(word[filled])}.`, `This is: ${word}.|Find the letter ${sound(word[filled])}.`), K.t(`Това е ${word}. Намери буквата ${word[filled].toUpperCase()}.`, `This is: ${word}. Find the letter ${word[filled].toUpperCase()}.`)); }
 
 $('#bubbles').addEventListener('click', async ev => {
   const b = ev.target.closest('.bubble'); if (!b || busy || b.classList.contains('pop')) return;
@@ -39,7 +39,7 @@ $('#bubbles').addEventListener('click', async ev => {
   $('#diver').style.left = b.style.left; $('#diver').style.top = b.style.top;
   if (c !== word[filled]) {
     slips++; K.sfx.no(); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); setTimeout(() => b.classList.remove('no'), 400);
-    K.say(K.t(`Това е ${sound(c)}. Търсим ${sound(word[filled])}.`, `That is ${sound(c)}. We need ${sound(word[filled])}.`), K.t(`Това е ${c.toUpperCase()}. Търсим ${word[filled].toUpperCase()}.`, `That is ${c.toUpperCase()}. We need ${word[filled].toUpperCase()}.`));
+    K.say(K.t(`Това е ${sound(c)}.|Търсим ${sound(word[filled])}.`, `That is ${sound(c)}.|We need ${sound(word[filled])}.`), K.t(`Това е ${c.toUpperCase()}. Търсим ${word[filled].toUpperCase()}.`, `That is ${c.toUpperCase()}. We need ${word[filled].toUpperCase()}.`));
     if (slips >= 2) document.querySelectorAll('.bubble').forEach(e => e.classList.toggle('glow', e.dataset.c === word[filled] && !e.classList.contains('pop')));
     return;
   }

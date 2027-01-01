@@ -50,29 +50,60 @@ const K = (() => {
     party: () => [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => note(f, i * .13, .35, 'triangle'))
   };
 
-  /* ---------- speech ---------- */
+  /* ---------- speech ----------
+     Lines are recorded in voice/, one file per piece. In a line, | marks where one recording ends and the next begins.
+     A line with no recording is read by the device's own voice. New lines: see voices/ in the "games" repo. */
+  try { navigator.audioSession.type = 'playback'; } catch (e) {} // speak on an iPad in silent mode too
+  const clips = new Map();
+  function clipName(text, l) { // cyrb53 hash
+    let a = 0xdeadbeef, b = 0x41c6ce57;
+    for (const c of l + ':' + text) { const n = c.codePointAt(0); a = Math.imul(a ^ n, 2654435761); b = Math.imul(b ^ n, 1597334677); }
+    a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+    return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
+  }
+  function clip(text) {
+    const n = clipName(text, lang);
+    if (!clips.has(n)) clips.set(n, fetch(`voice/${n}.mp3`).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(d => new Promise((ok, no) => audio.decodeAudioData(d, ok, no))).catch(() => { clips.delete(n); return null; }));
+    return clips.get(n);
+  }
   const synth = window.speechSynthesis;
   const GOOD = { bg: /daria|kalina|google|microsoft/i, en: /samantha|google uk english female|libby|sonia|jenny|aria|karen|moira|daniel|google us/i };
   const voicesFor = l => (synth ? synth.getVoices() : []).filter(v => v.lang.toLowerCase().startsWith(l));
   const voice = l => { const a = voicesFor(l); return a.find(v => GOOD[l].test(v.name)) || a.find(v => v.default) || (l === 'bg' ? a[0] : null); };
-  let speaking = null;
-  function hush() { if (speaking) speaking(false); if (synth && (synth.speaking || synth.pending)) synth.cancel(); }
+  let speaking = null, playing = [];
+  function hush() {
+    if (speaking) speaking(false);
+    playing.forEach(s => { s.onended = null; try { s.stop(); } catch (e) {} }); playing = [];
+    if (synth && (synth.speaking || synth.pending)) synth.cancel();
+  }
+  function device(text, end) {
+    if (!synth) return;
+    const u = new SpeechSynthesisUtterance(text), v = voice(lang);
+    u.lang = lang === 'bg' ? 'bg-BG' : 'en-GB'; if (v) { u.voice = v; u.lang = v.lang.replace('_', '-'); }
+    u.rate = .9; u.pitch = 1.1; K.last = u;
+    u.onend = u.onerror = () => end(true); synth.speak(u);
+  }
   /* Speaks and shows the text. Resolves true when it ends, false when something else cuts it off. */
-  function say(text, caption = text) {
-    const box = $('#caption'); if (box && caption) box.textContent = caption;
-    const busy = synth && (synth.speaking || synth.pending);
+  function say(line, caption) {
+    const parts = line.split('|').map(s => s.trim()), text = parts.join(' ');
+    const box = $('#caption'); if (box) box.textContent = caption || text;
     hush();
     return new Promise(done => {
       let timer, live = true;
       const end = ok => { if (!live) return; live = false; clearTimeout(timer); if (speaking === end) speaking = null; done(ok); };
       speaking = end;
-      if (!synth || muted) { timer = setTimeout(() => end(true), 500 + text.length * 35); return; }
-      const u = new SpeechSynthesisUtterance(text), v = voice(lang);
-      u.lang = lang === 'bg' ? 'bg-BG' : 'en-GB'; if (v) { u.voice = v; u.lang = v.lang.replace('_', '-'); }
-      u.rate = .9; u.pitch = 1.1; K.last = u;
-      u.onend = () => end(true); u.onerror = () => end(true);
-      timer = setTimeout(() => end(true), 1800 + text.length * 120);
-      if (busy) setTimeout(() => live && synth.speak(u), 70); else synth.speak(u);
+      if (muted) { timer = setTimeout(() => end(true), 500 + text.length * 35); return; }
+      timer = setTimeout(() => end(true), 2500 + text.length * 130);
+      (audio ? Promise.all(parts.map(clip)) : Promise.resolve([null])).then(found => {
+        if (!live) return;
+        if (found.some(b => !b)) return device(text, end);
+        let at = audio.currentTime + .02;
+        playing = found.map((b, i) => {
+          const s = audio.createBufferSource(); s.buffer = b; s.connect(audio.destination); s.start(at);
+          at += b.duration + (/[.!?]$/.test(parts[i]) ? .2 : .04); return s;
+        });
+        playing[playing.length - 1].onended = () => end(true);
+      });
     });
   }
 
@@ -115,7 +146,7 @@ const K = (() => {
   /* ---------- title screen and top bar ---------- */
   function game(o) {
     document.body.insertAdjacentHTML('afterbegin', `<div id="hud"><a class="round home" href="../games/">${ICON.home}</a><div id="stars" role="img"></div><button class="round" id="ear">${ICON.ear}</button><button class="round" id="lang"></button><button class="round" id="sound">${ICON.sound}</button></div>`);
-    document.body.insertAdjacentHTML('beforeend', `<div id="caption" aria-live="polite"></div><div id="title"><a class="round home" href="../games/">${ICON.home}</a><h1></h1><div class="row">${o.art || COLORS.slice(0, 3).map(c => bloop(c)).join('')}</div><p></p><button class="play">${ICON.play}</button><div id="langs"><button data-l="bg">Български</button><button data-l="en">English</button></div><p id="voice" hidden></p></div>`);
+    document.body.insertAdjacentHTML('beforeend', `<div id="caption" aria-live="polite"></div><div id="title"><a class="round home" href="../games/">${ICON.home}</a><h1></h1><div class="row">${o.art || COLORS.slice(0, 3).map(c => bloop(c)).join('')}</div><p></p><button class="play">${ICON.play}</button><div id="langs"><button data-l="bg">Български</button><button data-l="en">English</button></div></div>`);
     let on = false;
     const label = (s, bg, en) => document.querySelectorAll(s).forEach(e => e.setAttribute('aria-label', t(bg, en)));
     function paint() {
@@ -126,9 +157,6 @@ const K = (() => {
       if ($('#title')) {
         $('#title h1').textContent = t(...o.name); $('#title p').textContent = t(...o.about);
         document.querySelectorAll('#langs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === lang));
-        const none = lang === 'bg' && synth && synth.getVoices().length && !voicesFor('bg').length;
-        $('#voice').hidden = !none;
-        $('#voice').textContent = 'За родители: това устройство няма български глас. Добавете го от настройките за четене на глас (Text to Speech).';
       }
     }
     function setLang(l) { lang = l; store.set('bloop-lang', l); hush(); paint(); if (on) { o.render(); o.ask(); } else say(t(...o.name)); }
@@ -137,9 +165,8 @@ const K = (() => {
     $('#sound').onclick = () => { muted = !muted; store.set('bloop-muted', muted); if (muted) hush(); paint(); if (!muted) sfx.tap(); };
     $('#ear').onclick = () => o.ask();
     $('#title .play').onclick = () => { wake(); sfx.tap(); $('#title').remove(); on = true; o.start(); };
-    if (synth && synth.addEventListener) synth.addEventListener('voiceschanged', paint);
     addEventListener('pagehide', hush);
     paint();
   }
-  return { store, ICON, COLORS, t, num, say, hush, note, sfx, bloop, burst, shake, stars, party, game, get lang() { return lang; }, set lang(l) { lang = l; store.set('bloop-lang', l); }, get muted() { return muted; } };
+  return { clipName, store, ICON, COLORS, t, num, say, hush, note, sfx, bloop, burst, shake, stars, party, game, get lang() { return lang; }, set lang(l) { lang = l; store.set('bloop-lang', l); }, get muted() { return muted; } };
 })();
